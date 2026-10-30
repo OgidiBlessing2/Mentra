@@ -1,36 +1,20 @@
-import { useEffect, useState } from "react";
-import api from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { getRoadmap } from "../api/roadmap.api";
 
-export function useRoadmap() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export function useRoadmap(id) {
+  return useQuery({
+    queryKey: ["roadmap", id],
 
-  useEffect(() => {
-    async function fetchRoadmap() {
-      try {
-        const roadmapId = localStorage.getItem("roadmapId");
+    enabled: !!id,
 
-        if (!roadmapId) {
-          throw new Error("No roadmap found.");
-        }
+    queryFn: async () => {
+      console.log("🗺️ ROADMAP: Loading roadmap:", id);
 
-        const res = await api.get(`/roadmaps/${roadmapId}`);
+      const data = await getRoadmap(id);
 
-        setData(res.data);
-      } catch (err) {
-        setError(err);
-      } finally {
-        setLoading(false);
-      }
-    }
+      console.log("✅ ROADMAP: Roadmap loaded");
 
-    fetchRoadmap();
-  }, []);
-
-  return {
-    data,
-    loading,
-    error,
-  };
+      return data;
+    },
+  });
 }
